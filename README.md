@@ -85,4 +85,5 @@ docker push ghcr.io/strast-upm/tfg-metadatos-front:latest
 |---|---|
 | `docker-compose.yml` | Dice qué piezas hay y cómo se conectan |
 | `.env.example` | Ejemplo de las credenciales. El `.env` real no se sube |
-| `tfg.bat` | Atajo para arrancar, construir y parar en Windows |
+| `.\tfg.bat parar` | Lo para todo y cierra Docker Desktop |
+| `apagar.bat` | Lo mismo, con doble clic |

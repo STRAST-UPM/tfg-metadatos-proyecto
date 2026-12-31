@@ -17,7 +17,14 @@ where docker >nul 2>nul || (
 )
 
 if /i "%~1"=="parar" (
+  docker info >nul 2>nul || (
+    echo Docker ya estaba cerrado. No hay nada que apagar.
+    timeout /t 3 >nul
+    exit /b
+  )
   docker compose down
+  echo Cerrando Docker Desktop...
+  docker desktop stop
   exit /b
 )
 
