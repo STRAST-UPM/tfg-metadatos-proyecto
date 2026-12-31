@@ -1,36 +1,88 @@
-# tfg-metadatos-proyecto
+# Generador de metadatos DCAT-AP
 
-Despliegue completo de la herramienta de generación de metadatos DCAT-AP (TFG).
+Herramienta web que recibe un archivo de datos y crea su ficha descriptiva (sus
+*metadatos*) según DCAT-AP, el estándar europeo para describir datos.
 
-## Arquitectura
+Trabajo de Fin de Grado de Maya López Romero. Parte del generador de metadatos
+de Pilar.
 
-| Servicio | Imagen | Puerto | Qué hace |
-|---|---|---|---|
-| front | ghcr.io/strast-upm/tfg-metadatos-front | 3000 | Página web |
-| back | ghcr.io/strast-upm/tfg-metadatos-back | 8000 | API (FastAPI) con el generador de metadatos |
-| db | postgres:16 | 5432 | Base de datos |
-| pgadmin | dpage/pgadmin4 | 5050 | Opcional: ver la base de datos |
+## Qué hace
 
-El front llama al back por HTTP y solo el back habla con la base de datos.
+- Recibe un archivo (CSV, JSON, XML, Excel...) o texto pegado.
+- Genera los metadatos en JSON-LD, Turtle o RDF/XML.
+- Comprueba si siguen las normas oficiales de DCAT-AP 3.0.1.
 
-Código fuente de cada pieza:
+La generación con inteligencia artificial estará disponible más adelante.
+
+## Cómo está montado
+
+| Pieza | Qué hace | Dirección |
+|---|---|---|
+| front | La página web | http://localhost:3000 |
+| back | Genera y valida los metadatos | http://localhost:8000/docs |
+| db | Base de datos PostgreSQL. Preparada, todavía sin uso | localhost:5432 |
+| pgadmin | Página para consultar la base de datos | http://localhost:5050 |
+
+Cada pieza funciona en un contenedor de Docker. La web pide los metadatos al
+back, y el back los devuelve.
+
+El código está en otros dos repositorios:
 
 - Back: https://github.com/STRAST-UPM/tfg-metadatos-back
 - Front: https://github.com/STRAST-UPM/tfg-metadatos-front
 
-Cada repositorio tiene su `Dockerfile` y un `build_and_push.sh` que construye la imagen y la sube a GitHub Packages.
+## Cómo ponerlo en marcha
 
-## Cómo desplegarlo
+Hace falta tener instalado Docker.
 
-Requisito: Docker.
+1. Descarga este repositorio y entra en su carpeta:
+
+   ```
+   git clone https://github.com/STRAST-UPM/tfg-metadatos-proyecto.git
+   cd tfg-metadatos-proyecto
+   ```
+
+2. Crea el archivo de credenciales a partir del ejemplo y cambia las
+   contraseñas (en Linux y Mac, `cp` en lugar de `copy`):
+
+   ```
+   copy .env.example .env
+   ```
+
+3. Arranca:
+
+   ```
+   docker compose up -d
+   ```
+
+4. Abre http://localhost:3000. La bombilla debe estar amarilla.
+
+Para pararlo: `docker compose down`. La base de datos se conserva.
+
+Si Docker responde `denied` o `unauthorized`, las imágenes son privadas: inicia
+sesión con `docker login ghcr.io` o constrúyelas como se explica a continuación.
+
+## Para desarrollar (Windows)
+
+Con los tres repositorios descargados en la misma carpeta, `tfg.bat` lo hace todo:
+
+| Orden | Qué hace |
+|---|---|
+| `.\tfg.bat` | Arranca y abre la web |
+| `.\tfg.bat construir` | Aplica los cambios del código y arranca |
+| `.\tfg.bat parar` | Lo para todo |
+
+Para publicar una versión nueva de las imágenes:
 
 ```
-docker compose up -d
+docker push ghcr.io/strast-upm/tfg-metadatos-back:latest
+docker push ghcr.io/strast-upm/tfg-metadatos-front:latest
 ```
 
-Comprobar:
+## Archivos
 
-- http://localhost:3000 muestra "Estado del back: conectado (ok)"
-- http://localhost:8000/docs muestra la API
-
-Para pararlo: `docker compose down`
+| Archivo | Para qué sirve |
+|---|---|
+| `docker-compose.yml` | Dice qué piezas hay y cómo se conectan |
+| `.env.example` | Ejemplo de las credenciales. El `.env` real no se sube |
+| `tfg.bat` | Atajo para arrancar, construir y parar en Windows |

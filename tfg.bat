@@ -1,5 +1,5 @@
 @echo off
-rem Arranca, reconstruye o para el TFG. Va en la carpeta tfg-metadatos-proyecto.
+rem Arranca, reconstruye o para el TFG
 rem   tfg.bat            arranca todo y abre la web
 rem   tfg.bat construir  reconstruye las imagenes con el codigo actual y arranca
 rem   tfg.bat parar      para todo (la base de datos se conserva)
